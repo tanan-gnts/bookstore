@@ -165,3 +165,13 @@ dist
 .env*
 !.env.example
 .wrangler/
+
+# OpenClaw personal workspace files
+SOUL.md
+USER.md
+IDENTITY.md
+TOOLS.md
+HEARTBEAT.md
+BOOTSTRAP.md
+MEMORY.md
+memory/
