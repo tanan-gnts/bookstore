@@ -175,3 +175,6 @@ HEARTBEAT.md
 BOOTSTRAP.md
 MEMORY.md
 memory/
+
+# Generated frontend build output
+/public/assets/
