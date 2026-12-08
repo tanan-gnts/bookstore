@@ -1,4 +1,3 @@
-
 export interface Book {
     id: number;
     title: string;
@@ -31,4 +30,28 @@ export interface ApiError {
         code: string;
         message: string;
     };
+}
+
+export interface PurchaseInput {
+    customerId: number;
+    bookId: number;
+    quantity: number;
+    requestKey: string;
+}
+
+export interface OrderReceipt {
+    orderId: number;
+    customerId: number;
+    bookId: number;
+    title: string;
+    author: string;
+    quantity: number;
+    unitPriceCents: number;
+    totalPriceCents: number;
+    createdAt: string;
+}
+
+export interface PurchaseResponse {
+    message: string;
+    receipt: OrderReceipt;
 }

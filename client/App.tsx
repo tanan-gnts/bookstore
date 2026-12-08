@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
     getBooks,
@@ -10,6 +9,7 @@ import type { Book, Category } from "./types";
 import BookCatalog from "./components/BookCatalog";
 import KeywordSearch from "./components/KeywordSearch";
 import BookDetail from "./components/BookDetail";
+import PurchaseForm from "./components/PurchaseForm";
 
 export default function App() {
     const [books, setBooks] = useState<Book[]>([]);
@@ -72,6 +72,24 @@ export default function App() {
         }
     }
 
+    async function handlePurchaseSuccess() {
+        if (!selectedBook) return;
+
+        try {
+            const updatedBook = await getBook(selectedBook.id);
+
+            setSelectedBook(updatedBook);
+
+            setBooks((currentBooks) =>
+                currentBooks.map((book) =>
+                    book.id === updatedBook.id ? updatedBook : book
+                )
+            );
+        } catch {
+            setError("Purchase completed, but inventory refresh failed.");
+        }
+    }
+
     const displayedBooks =
         activeCategory === "All"
             ? books
@@ -88,10 +106,17 @@ export default function App() {
 
             <main className="main-content">
                 {selectedBook ? (
-                    <BookDetail
-                        book={selectedBook}
-                        onClose={() => setSelectedBook(null)}
-                    />
+                    <>
+                        <BookDetail
+                            book={selectedBook}
+                            onClose={() => setSelectedBook(null)}
+                        />
+
+                        <PurchaseForm
+                            book={selectedBook}
+                            onPurchaseSuccess={handlePurchaseSuccess}
+                        />
+                    </>
                 ) : (
                     <>
                         <section className="hero">

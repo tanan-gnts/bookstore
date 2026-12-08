@@ -27,6 +27,10 @@ function errorResponse(
     return json({ error: { code, message } }, status);
 }
 
+function escapeFts5Query(query: string): string {
+    return `"${query.replace(/"/g, '""')}"`;
+}
+
 export async function handleCatalogRequest(
     request: Request,
     env: Env
@@ -76,26 +80,32 @@ export async function handleCatalogRequest(
             }
 
             const searchTerm = query.trim();
+            const ftsQuery = escapeFts5Query(searchTerm);
 
             const result = await env.bookstore
                 .prepare(`
-          SELECT
-            b.id,
-            b.title,
-            b.author,
-            b.description,
-            b.price_cents,
-            b.stock,
-            b.category_id,
-            c.name AS category
-          FROM books b
-          JOIN categories c ON c.id = b.category_id
-          WHERE instr(lower(b.title), lower(?)) > 0
-             OR instr(lower(b.author), lower(?)) > 0
-          ORDER BY b.id ASC
-          LIMIT 10
-        `)
-                .bind(searchTerm, searchTerm)
+                    SELECT
+                        b.id,
+                        b.title,
+                        b.author,
+                        b.description,
+                        b.price_cents,
+                        b.stock,
+                        b.category_id,
+                        c.name AS category
+                    FROM books b
+                    JOIN categories c ON c.id = b.category_id
+                    WHERE instr(lower(b.title), lower(?)) > 0
+                       OR instr(lower(b.author), lower(?)) > 0
+                       OR b.id IN (
+                           SELECT rowid
+                           FROM books_fts
+                           WHERE books_fts MATCH ?
+                       )
+                    ORDER BY b.id ASC
+                    LIMIT 10
+                `)
+                .bind(searchTerm, searchTerm, ftsQuery)
                 .all<BookRow>();
 
             return json({
@@ -114,19 +124,19 @@ export async function handleCatalogRequest(
         if (path === "/api/books") {
             const result = await env.bookstore
                 .prepare(`
-          SELECT
-            b.id,
-            b.title,
-            b.author,
-            b.description,
-            b.price_cents,
-            b.stock,
-            b.category_id,
-            c.name AS category
-          FROM books b
-          JOIN categories c ON c.id = b.category_id
-          ORDER BY b.id ASC
-        `)
+                    SELECT
+                        b.id,
+                        b.title,
+                        b.author,
+                        b.description,
+                        b.price_cents,
+                        b.stock,
+                        b.category_id,
+                        c.name AS category
+                    FROM books b
+                    JOIN categories c ON c.id = b.category_id
+                    ORDER BY b.id ASC
+                `)
                 .all<BookRow>();
 
             return json({
@@ -149,19 +159,19 @@ export async function handleCatalogRequest(
 
             const book = await env.bookstore
                 .prepare(`
-          SELECT
-            b.id,
-            b.title,
-            b.author,
-            b.description,
-            b.price_cents,
-            b.stock,
-            b.category_id,
-            c.name AS category
-          FROM books b
-          JOIN categories c ON c.id = b.category_id
-          WHERE b.id = ?
-        `)
+                    SELECT
+                        b.id,
+                        b.title,
+                        b.author,
+                        b.description,
+                        b.price_cents,
+                        b.stock,
+                        b.category_id,
+                        c.name AS category
+                    FROM books b
+                    JOIN categories c ON c.id = b.category_id
+                    WHERE b.id = ?
+                `)
                 .bind(id)
                 .first<BookRow>();
 
@@ -192,7 +202,7 @@ export async function handleCatalogRequest(
             404
         );
     } catch (error) {
-        console.error("Catalog API error: - catalog.ts:195", error);
+        console.error("Catalog API error: - catalog.ts:205", error);
 
         return errorResponse(
             "INTERNAL_ERROR",
