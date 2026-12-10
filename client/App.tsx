@@ -13,6 +13,7 @@ import KeywordSearch from "./components/KeywordSearch";
 import BookDetail from "./components/BookDetail";
 import PurchaseForm from "./components/PurchaseForm";
 import RecommendationPanel from "./components/RecommendationPanel";
+import CourseTextbooks from "./components/CourseTextbooks";
 
 type SearchMode = "keyword" | "semantic";
 
@@ -140,6 +141,8 @@ export default function App() {
                                 Explore our collection of books across different subjects.
                             </p>
                         </section>
+
+                        <CourseTextbooks onSelectBook={handleSelectBook} />
 
                         <KeywordSearch
                             query={query}

@@ -49,6 +49,25 @@ async function request<T>(url: string): Promise<T> {
     return response.json() as Promise<T>;
 }
 
+export type Course = {
+    id: number;
+    code: string;
+    name: string;
+};
+
+export async function getCourses(): Promise<Course[]> {
+    const data = await request<{ courses: Course[] }>(
+        `${API_BASE}/courses`
+    );
+    return data.courses;
+}
+
+export async function getCourseBooks(courseId: number): Promise<Book[]> {
+    const data = await request<BooksResponse>(
+        `${API_BASE}/courses/${courseId}/books`
+    );
+    return data.books;
+}
 export async function getBooks(): Promise<Book[]> {
     const data = await request<BooksResponse>(
         `${API_BASE}/books`

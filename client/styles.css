@@ -1,17 +1,29 @@
-* {
+﻿* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
-body {
+:root {
     font-family: Arial, sans-serif;
-    background: #f7f5f0;
-    color: #242424;
+    color: #292720;
+    background: #f8f7f3;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    --accent: #9a6948;
+    --accent-dark: #765037;
+    --ink: #292720;
+    --muted: #817e75;
+    --border: #e8e5dc;
+    --surface: #ffffff;
 }
 
-button,
-input {
+body {
+    background: #f8f7f3;
+    color: var(--ink);
+}
+
+button, input, select {
     font: inherit;
 }
 
@@ -19,215 +31,461 @@ button {
     cursor: pointer;
 }
 
+/* Header */
 .site-header {
-    background: #242424;
-    color: white;
-    padding: 24px 8%;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 7%;
 }
 
 .header-content {
+    max-width: 1440px;
+    min-height: 76px;
+    margin: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
 .header-content h1 {
+    font-size: 22px;
     letter-spacing: 3px;
+    font-weight: 800;
 }
 
 .header-content span {
-    color: #cccccc;
+    color: var(--muted);
+    font-size: 14px;
 }
 
+/* Main layout */
 .main-content {
-    max-width: 1200px;
+    max-width: 1440px;
     margin: auto;
-    padding: 40px 24px;
+    padding: 32px 7% 70px;
 }
 
+/* Hero */
 .hero {
+    padding: 48px 20px 35px;
     text-align: center;
-    padding: 55px 20px;
 }
 
 .eyebrow,
 .book-category {
-    color: #a36b3f;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 1px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
 }
 
 .hero h2 {
-    font-size: 36px;
-    margin: 15px 0;
+    margin: 13px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 500;
+    letter-spacing: -1px;
 }
 
 .hero p:last-child {
-    color: #777;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
 }
 
+/* Search */
 .search-container {
     display: flex;
-    max-width: 650px;
-    margin: 0 auto 45px;
+    max-width: 720px;
+    margin: 0 auto 38px;
     gap: 10px;
 }
 
 .search-container input {
     flex: 1;
-    padding: 14px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+    min-width: 0;
+    padding: 15px 18px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+}
+
+.search-container input:focus {
+    border-color: var(--accent);
 }
 
 .search-container button,
 .book-card button {
-    background: #a36b3f;
-    color: white;
-    border: none;
     padding: 12px 20px;
+    border: none;
     border-radius: 6px;
+    background: var(--accent);
+    color: white;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.search-container button:hover,
+.book-card button:hover {
+    background: var(--accent-dark);
+}
+
+/* University textbook section */
+.course-section {
+    margin: 0 0 35px;
+    padding: 25px 28px;
+    background: #f0ece4;
+    border: 1px solid #e7e0d5;
+    border-radius: 10px;
+}
+
+.course-heading {
+    margin-bottom: 18px;
+}
+
+.course-heading h2 {
+    margin: 7px 0;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.course-heading p:last-child {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.course-select-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.course-section select {
+    width: 100%;
+    max-width: 560px;
+    padding: 13px 15px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+}
+
+.course-book-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.course-book-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    text-align: left;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.course-book-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.course-book-item span:first-child {
+    display: grid;
+    gap: 5px;
+}
+
+.course-book-item small {
+    color: var(--muted);
+}
+
+.course-book-price {
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--accent-dark);
+}
+
+.course-error {
+    margin-top: 12px;
+    color: #b42318;
+}
+
+/* Catalog */
+.catalog-section {
+    margin-top: 42px;
 }
 
 .catalog-heading {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
+}
+
+.catalog-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-weight: 500;
+}
+
+.catalog-heading span {
+    color: var(--muted);
+    font-size: 13px;
 }
 
 .category-filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 25px;
+    gap: 9px;
+    margin-bottom: 24px;
 }
 
 .category-filter button {
     padding: 9px 16px;
-    border: 1px solid #ddd;
     background: white;
-    border-radius: 20px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    color: #625f57;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.category-filter button:hover {
+    border-color: var(--accent);
 }
 
 .category-filter button.active {
-    background: #242424;
+    background: var(--ink);
     color: white;
+    border-color: var(--ink);
 }
 
+/* Book grid and cards */
 .book-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
 }
 
 .book-card {
-    background: white;
-    border-radius: 9px;
     overflow: hidden;
-    box-shadow: 0 3px 12px #0000000d;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px #0000000d;
 }
 
 .book-cover,
 .detail-cover {
-    height: 180px;
-    background: #e9dfd1;
+    height: 205px;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: #eae3d8;
     color: #795b3e;
-    font-size: 25px;
+    font-family: Georgia, serif;
+    font-size: 23px;
     font-weight: bold;
-    letter-spacing: 5px;
+    letter-spacing: 4px;
 }
 
 .book-info {
-    padding: 20px;
+    padding: 18px;
 }
 
 .book-info h3 {
-    margin: 10px 0;
+    min-height: 44px;
+    margin: 10px 0 7px;
+    font-family: Georgia, serif;
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 600;
 }
 
 .book-author {
-    color: #777;
+    min-height: 20px;
     margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 13px;
 }
 
 .book-card-footer {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.book-card-footer strong {
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.book-card button {
+    padding: 9px 12px;
+    font-size: 12px;
 }
 
 .stock {
+    margin-top: 13px;
+    color: var(--muted);
     font-size: 12px;
-    color: #777;
-    margin-top: 12px;
 }
 
+/* Book details */
 .book-detail {
-    background: white;
     padding: 30px;
+    background: white;
+    border: 1px solid var(--border);
     border-radius: 10px;
 }
 
 .back-button {
-    border: none;
+    margin-bottom: 25px;
     background: transparent;
-    margin-bottom: 30px;
-    color: #a36b3f;
+    border: none;
+    color: var(--accent);
+    font-weight: 600;
 }
 
 .detail-content {
     display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 40px;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 45px;
 }
 
 .detail-cover {
-    height: 350px;
+    height: 380px;
 }
 
 .detail-info h2 {
     margin: 15px 0;
+    font-family: Georgia, serif;
+    font-size: 30px;
 }
 
 .detail-info h3 {
     margin: 25px 0;
-    font-size: 28px;
+    font-size: 25px;
 }
 
 .description {
     margin-top: 25px;
-    line-height: 1.7;
-    color: #666;
+    color: var(--muted);
+    line-height: 1.8;
 }
 
+/* Messages */
 .status-message,
 .error-message {
-    text-align: center;
     padding: 40px;
+    text-align: center;
 }
 
 .error-message {
     color: #b42318;
 }
 
+/* Footer */
 .site-footer {
+    padding: 28px;
+    background: #292720;
+    color: #d4d0c7;
     text-align: center;
-    padding: 25px;
-    color: #777;
+    font-size: 13px;
 }
 
-@media (max-width: 650px) {
+/* Responsive layouts */
+@media (max-width: 1100px) {
+    .book-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .main-content {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+}
+
+@media (max-width: 800px) {
+    .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .course-book-list {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-content {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 25px;
+    }
+
+    .detail-cover {
+        height: 300px;
+    }
+}
+
+@media (max-width: 550px) {
+    .site-header {
+        padding: 0 20px;
+    }
+
     .header-content {
-        flex-direction: column;
-        gap: 10px;
+        min-height: 65px;
+        gap: 8px;
+    }
+
+    .header-content h1 {
+        font-size: 18px;
+    }
+
+    .header-content span {
+        font-size: 11px;
+    }
+
+    .main-content {
+        padding: 20px 18px 45px;
+    }
+
+    .hero {
+        padding: 35px 8px 25px;
     }
 
     .hero h2 {
-        font-size: 27px;
+        font-size: 31px;
+    }
+
+    .search-container {
+        flex-direction: column;
+        margin-bottom: 28px;
+    }
+
+    .course-section {
+        padding: 20px;
+    }
+
+    .book-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .book-cover {
+        height: 190px;
     }
 
     .detail-content {
@@ -235,6 +493,10 @@ button {
     }
 
     .detail-cover {
-        height: 230px;
+        height: 240px;
+    }
+
+    .catalog-heading h2 {
+        font-size: 24px;
     }
 }

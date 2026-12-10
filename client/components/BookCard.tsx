@@ -1,5 +1,5 @@
-
-import type { Book } from "../types";
+﻿import type { Book } from "../types";
+import { formatPrice } from "../utils/formatPrice";
 
 interface BookCardProps {
     book: Book;
@@ -25,9 +25,7 @@ export default function BookCard({
                 <p className="book-author">by {book.author}</p>
 
                 <div className="book-card-footer">
-                    <strong>
-                        ${(book.priceCents / 100).toFixed(2)}
-                    </strong>
+                    <strong>{formatPrice(book.priceCents)}</strong>
 
                     <button onClick={() => onSelect(book.id)}>
                         View Details

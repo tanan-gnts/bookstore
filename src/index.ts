@@ -1,5 +1,6 @@
 
 import { handleCatalogRequest } from "./routes/catalog";
+import { handleCourseRequest } from "./routes/courses";
 import { handlePurchaseRequest } from "./routes/purchase";
 import { handleOrderStatusRequest } from "./routes/order-status";
 import { handleRecommendations } from "./routes/recommendations";
@@ -101,7 +102,15 @@ export default {
 			return handleRecommendations(request, env);
 		}
 
-		// Other GET catalog endpoints
+		// University textbook store endpoints
+        if (
+            request.method === "GET" &&
+            url.pathname.startsWith("/api/courses")
+        ) {
+            return handleCourseRequest(request, env);
+        }
+
+        // Other GET catalog endpoints
 		if (request.method === "GET") {
 			return handleCatalogRequest(request, env);
 		}
