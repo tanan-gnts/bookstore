@@ -156,13 +156,25 @@ Return exactly this JSON structure:
                 }
             ],
             max_tokens: 700
-        }) as { response?: string };
+        }) as { response?: unknown };
 
-        if (!aiResult.response) {
+        if (aiResult.response == null) {
             throw new Error("Recommendation model returned no response.");
         }
 
-        const jsonMatch = aiResult.response.match(/\{[\s\S]*\}/);
+        let responseText: string;
+
+        if (typeof aiResult.response === "string") {
+            responseText = aiResult.response;
+        } else if (typeof aiResult.response === "object") {
+            responseText = JSON.stringify(aiResult.response);
+        } else {
+            throw new Error(
+                "Recommendation model returned an unsupported response format."
+            );
+        }
+
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
 
         if (!jsonMatch) {
             throw new Error("Recommendation model returned invalid JSON.");
@@ -210,7 +222,7 @@ Return exactly this JSON structure:
         return Response.json({ recommendations });
 
     } catch (error) {
-        console.error("Recommendations failed: - recommendations.ts:213", error);
+        console.error("Recommendations failed: - recommendations.ts:225", error);
 
         return Response.json(
             {
