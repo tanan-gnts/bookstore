@@ -1,6 +1,8 @@
+
 import { useState } from "react";
 import { purchaseBook, ApiRequestError } from "../api";
 import type { Book, OrderReceipt } from "../types";
+import OrderEventStatus from "./OrderEventStatus";
 
 interface PurchaseFormProps {
     book: Book;
@@ -17,6 +19,7 @@ export default function PurchaseForm({
 }: PurchaseFormProps) {
     const [quantity, setQuantity] = useState(1);
     const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+    const [successfulRequestKey, setSuccessfulRequestKey] = useState("");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -38,15 +41,22 @@ export default function PurchaseForm({
         setError("");
 
         try {
+            const requestKey = getRequestKey();
+
             const result = await purchaseBook({
                 customerId: 1,
                 bookId: book.id,
                 quantity,
-                requestKey: getRequestKey(),
+                requestKey,
             });
 
             setReceipt(result.receipt);
+            setSuccessfulRequestKey(requestKey);
+
+            // Prevent reuse for a future purchase.
+            // The original key remains available in React state.
             sessionStorage.removeItem(storageKey);
+
             onPurchaseSuccess();
         } catch (err) {
             if (err instanceof ApiRequestError) {
@@ -74,6 +84,11 @@ export default function PurchaseForm({
                     Total: ${(receipt.totalPriceCents / 100).toFixed(2)}
                 </p>
                 <p>Thank you for your purchase.</p>
+
+                <OrderEventStatus
+                    orderId={receipt.orderId}
+                    requestKey={successfulRequestKey}
+                />
             </div>
         );
     }

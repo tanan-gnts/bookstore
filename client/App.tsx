@@ -1,8 +1,10 @@
+
 import { useEffect, useState } from "react";
 import {
     getBooks,
     getCategories,
     searchBooks,
+    semanticSearchBooks,
     getBook,
 } from "./api";
 import type { Book, Category } from "./types";
@@ -10,12 +12,16 @@ import BookCatalog from "./components/BookCatalog";
 import KeywordSearch from "./components/KeywordSearch";
 import BookDetail from "./components/BookDetail";
 import PurchaseForm from "./components/PurchaseForm";
+import RecommendationPanel from "./components/RecommendationPanel";
+
+type SearchMode = "keyword" | "semantic";
 
 export default function App() {
     const [books, setBooks] = useState<Book[]>([]);
     const [categories, setCategories] = useState<Category[]>([]);
     const [selectedBook, setSelectedBook] = useState<Book | null>(null);
     const [query, setQuery] = useState("");
+    const [searchMode, setSearchMode] = useState<SearchMode>("keyword");
     const [activeCategory, setActiveCategory] = useState("All");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -46,9 +52,17 @@ export default function App() {
         setActiveCategory("All");
 
         try {
-            const results = query.trim()
-                ? await searchBooks(query.trim())
-                : await getBooks();
+            const trimmedQuery = query.trim();
+
+            let results: Book[];
+
+            if (!trimmedQuery) {
+                results = await getBooks();
+            } else if (searchMode === "semantic") {
+                results = await semanticSearchBooks(trimmedQuery);
+            } else {
+                results = await searchBooks(trimmedQuery);
+            }
 
             setBooks(results);
         } catch {
@@ -122,14 +136,20 @@ export default function App() {
                         <section className="hero">
                             <p className="eyebrow">WELCOME TO OUR BOOKSTORE</p>
                             <h2>Find your next favorite book.</h2>
-                            <p>Explore our collection of books across different subjects.</p>
+                            <p>
+                                Explore our collection of books across different subjects.
+                            </p>
                         </section>
 
                         <KeywordSearch
                             query={query}
                             onQueryChange={setQuery}
+                            searchMode={searchMode}
+                            onSearchModeChange={setSearchMode}
                             onSearch={handleSearch}
                         />
+
+                        <RecommendationPanel />
 
                         <section className="catalog-section">
                             <div className="catalog-heading">

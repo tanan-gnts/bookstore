@@ -37,4 +37,27 @@ describe("Bookstore API", () => {
 
 		expect(response.status).toBe(405);
 	});
+
+	it("rejects recommendation requests without a client IP", async () => {
+		const response = await SELF.fetch(
+			"https://example.com/api/recommendations",
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					query: "Books about artificial intelligence",
+				}),
+			}
+		);
+
+		expect(response.status).toBe(400);
+
+		const data = await response.json() as {
+			error: { code: string };
+		};
+
+		expect(data.error.code).toBe("CLIENT_IP_UNAVAILABLE");
+	});
 });

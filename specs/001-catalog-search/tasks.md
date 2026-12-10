@@ -1,207 +1,75 @@
-# Implementation Tasks: Online Bookstore Catalog and Search
 
-**Feature ID:** 001-catalog-search  
-**Project:** Online Bookstore  
-**Lab:** 1 — Session 1  
-**Status:** Proposed — awaiting approval
+# Implementation Tasks: Atomic Book Purchase
 
-## Task Progress
+**Feature:** 002-purchase  
+**Status:** Approved specification; implementation pending
 
-**Completed:** 0 / 15
+## Phase 1 — Environment and Existing Schema
 
-Tasks must only be marked complete after the corresponding work has been implemented and verified.
+- [ ] T001 — Verify current branch, Git status, and existing application.
+- [ ] T002 — Verify existing database tables, columns, indexes, and constraints.
+- [ ] T003 — Run existing type checks, tests, and production build.
 
-## Phase 1 — Specification and Design
+## Phase 2 — FTS5 Search
 
-### T001 — Create and approve the project constitution
+- [ ] T004 — Create an FTS5 migration for book titles and authors.
+- [ ] T005 — Backfill existing books into the FTS5 index.
+- [ ] T006 — Create INSERT, UPDATE, and DELETE synchronization triggers.
+- [ ] T007 — Integrate FTS5 into the Search API while preserving Session 1 behavior.
+- [ ] T008 — Verify search indexing and synchronization.
 
-- [x] Verify the existing project constitution.
-- [x] Confirm that the constitution covers database integrity, normalization, security, testing and human approval.
-- [x] Preserve the approved constitution.
+## Phase 3 — Purchase Backend
 
-**Deliverable:** `.specify/memory/constitution.md`
+- [ ] T009 — Implement purchase request validation.
+- [ ] T010 — Implement the `WRITES_ENABLED` write guard.
+- [ ] T011 — Implement authoritative price retrieval from D1.
+- [ ] T012 — Implement atomic inventory deduction and order creation.
+- [ ] T013 — Implement idempotency and request-key conflict handling.
+- [ ] T014 — Implement transactional `order.created` outbox insertion.
+- [ ] T015 — Implement the standard API error envelope.
+- [ ] T016 — Implement POST `/api/orders`.
 
-### T002 — Approve the catalog/search specification
+## Phase 4 — Purchase Frontend
 
-- [x] Define catalog and search requirements.
-- [x] Define user stories and acceptance criteria.
-- [x] Clarify the search policy.
-- [ ] Review and approve the complete specification.
+- [ ] T017 — Create `PurchaseForm`.
+- [ ] T018 — Create `OrderReceipt`.
+- [ ] T019 — Implement request-key persistence and retry handling.
+- [ ] T020 — Display purchase success, loading, and error states.
+- [ ] T021 — Refresh inventory after successful purchase.
 
-**Deliverable:** `specs/001-catalog-search/spec.md`
+## Phase 5 — Testing and Verification
 
-### T003 — Design the six-table relational model
+- [ ] T022 — Test a successful purchase.
+- [ ] T023 — Test zero-stock and insufficient-stock purchases.
+- [ ] T024 — Test invalid customer, book, and quantity.
+- [ ] T025 — Test same-key replay and changed-payload conflict.
+- [ ] T026 — Test the disabled-write guard.
+- [ ] T027 — Test transaction rollback and outbox consistency.
+- [ ] T028 — Run 20 independent concurrency trials.
+- [ ] T029 — Verify stock, orders, order items, and events directly in D1.
+- [ ] T030 — Run FTS5 synchronization tests.
+- [ ] T031 — Run existing automated tests and production build.
+- [ ] T032 — Perform browser-level full-stack verification.
 
-- [ ] Review the six-table ERD.
-- [ ] Verify primary keys and foreign keys.
-- [ ] Verify cardinality and many-to-many relationships.
-- [ ] Review UNIQUE, NOT NULL and CHECK constraints.
-- [ ] Review normalization and 3NF.
-- [ ] Review indexes and historical purchase prices.
+## Phase 6 — Completion
 
-**Deliverable:** `specs/001-catalog-search/data-model.md`
+- [ ] T033 — Create a traceability matrix for all acceptance criteria.
+- [ ] T034 — Record actual test results and evidence.
+- [ ] T035 — Review specification and implementation consistency.
+- [ ] T036 — Commit completed Lab 2 work to `feature/002-purchase`.
 
-## Phase 2 — Database Implementation
+## Acceptance Criteria Mapping
 
-### T004 — Create the initial SQL migration
-
-- [ ] Create the `migrations/` directory if needed.
-- [ ] Create `migrations/0001_initial.sql`.
-- [ ] Define the six core tables.
-- [ ] Add primary keys, foreign keys and constraints.
-- [ ] Add the required indexes.
-
-**Deliverable:** `migrations/0001_initial.sql`
-
-### T005 — Prepare synthetic seed data
-
-- [ ] Create the `sql/` directory if needed.
-- [ ] Create `sql/seed.sql`.
-- [ ] Insert synthetic categories.
-- [ ] Insert at least 12 books matching a common search query for the maximum-results test.
-- [ ] Insert synthetic customer records.
-- [ ] Verify the seed data is internally consistent.
-
-**Deliverable:** `sql/seed.sql`
-
-### T006 — Apply the migration and seed locally
-
-- [ ] Check the existing D1 configuration.
-- [ ] Check local migration status.
-- [ ] Apply the initial migration to local D1.
-- [ ] Execute the seed file against local D1.
-- [ ] Verify that the six tables exist.
-
-**Verification:** Local D1 migration and seed execution results.
-
-## Phase 3 — SQL Verification and Backend
-
-### T007 — Verify JOIN, GROUP BY and query plans
-
-- [ ] Execute a JOIN query involving books and categories.
-- [ ] Execute a GROUP BY query.
-- [ ] Verify foreign-key relationships.
-- [ ] Test database constraints.
-- [ ] Execute `EXPLAIN QUERY PLAN` for relevant queries.
-- [ ] Save SQL verification evidence.
-
-**Deliverable:** SQL verification results and evidence.
-
-### T008 — Implement category, catalog and detail APIs
-
-- [ ] Implement `GET /api/health`.
-- [ ] Implement `GET /api/categories`.
-- [ ] Implement `GET /api/books`.
-- [ ] Implement `GET /api/books/:id`.
-- [ ] Implement consistent JSON error responses.
-- [ ] Verify the API endpoints against local D1.
-
-**Deliverable:** Working Cloudflare Worker API.
-
-### T009 — Implement parameterized keyword search
-
-- [ ] Implement `GET /api/books/search?q={query}`.
-- [ ] Search both title and author.
-- [ ] Implement case-insensitive English matching.
-- [ ] Implement literal substring matching.
-- [ ] Escape `%` and `_` as literal characters.
-- [ ] Enforce the 100-character maximum.
-- [ ] Return no more than 10 results.
-- [ ] Order results by ascending book ID.
-- [ ] Reject empty queries with HTTP 400.
-- [ ] Return HTTP 200 with an empty array when no matches exist.
-- [ ] Verify SQL parameterization.
-
-**Deliverable:** Working database-backed keyword search API.
-
-## Phase 4 — React Frontend
-
-### T010 — Implement shared TypeScript API types and client
-
-- [ ] Create `client/types.ts`.
-- [ ] Define shared book and category types.
-- [ ] Create `client/api.ts`.
-- [ ] Implement API request functions.
-- [ ] Implement response and error handling.
-
-**Deliverable:** Shared frontend types and API client.
-
-### T011 — Implement React catalog and search
-
-- [ ] Create `client/main.tsx`.
-- [ ] Create `client/App.tsx`.
-- [ ] Implement `BookCatalog.tsx`.
-- [ ] Implement `BookCard.tsx`.
-- [ ] Implement `KeywordSearch.tsx`.
-- [ ] Connect the components to the Worker API.
-- [ ] Verify that catalog and search data originate from D1.
-
-**Deliverable:** Working React catalog and search interface.
-
-### T012 — Implement book details and UI states
-
-- [ ] Implement `BookDetail.tsx`.
-- [ ] Display current price and stock.
-- [ ] Implement loading state.
-- [ ] Implement empty state.
-- [ ] Implement error state.
-- [ ] Verify book detail retrieval.
-
-**Deliverable:** Complete catalog, search and detail interface.
-
-## Phase 5 — Testing and Requirement Changes
-
-### T013 — Run SQL, API and UI tests
-
-- [ ] Test all required database constraints.
-- [ ] Test category and catalog APIs.
-- [ ] Test book detail API.
-- [ ] Test AC-SEARCH-01 through AC-SEARCH-06.
-- [ ] Test AC-UI-01 through AC-UI-03.
-- [ ] Verify browser Network requests.
-- [ ] Record actual test results.
-
-**Deliverable:** Automated test results and acceptance-criteria traceability.
-
-### T014 — Complete CHG-001 and regression tests
-
-- [ ] Observe the initial whitespace behavior.
-- [ ] Propose trimming surrounding whitespace.
-- [ ] Define whitespace-only input as HTTP 400.
-- [ ] Record the change in `docs/changes.md`.
-- [ ] Obtain approval for the specification change.
-- [ ] Update the specification.
-- [ ] Implement the approved behavior.
-- [ ] Run regression tests.
-
-**Deliverable:** Approved and tested CHG-001 change record.
-
-## Phase 6 — Documentation and Submission
-
-### T015 — Record evidence and update the Project Wiki
-
-- [ ] Record the development prompt log.
-- [ ] Update the Wiki index and development log.
-- [ ] Document architecture and design decisions.
-- [ ] Record test results and lessons learned.
-- [ ] Link relevant SQL and browser evidence.
-- [ ] Review the final Git changes.
-- [ ] Commit and push the verified Lab 1 implementation.
-
-**Deliverable:** Documentation, evidence and GitHub updates.
-
-## Lab 1 Completion Criteria
-
-Lab 1 is complete when all 15 tasks have been verified, all required acceptance criteria pass, the application retrieves real data from local D1, and the documentation and evidence are prepared.
-
-**Important:** Do not begin Lab 2 until Lab 1 has been reviewed and verified.
-
-## Development Restrictions
-
-- Use the existing project architecture and dependencies where possible.
-- Use synthetic data only.
-- Use local D1 for migration and testing.
-- Do not deploy the application.
-- Do not execute remote D1 migrations.
-- Do not implement Session 2 or Session 3 features during Lab 1.
-- Do not mark tasks complete based only on generated code or unexecuted tests.
+| Tasks                        | Acceptance criteria |
+| ---------------------------- | ------------------- |
+| T012, T022                   | AC-ORDER-01         |
+| T012, T023                   | AC-ORDER-02         |
+| T012, T028                   | AC-ORDER-03         |
+| T013, T025                   | AC-ORDER-04         |
+| T014, T027                   | AC-ORDER-05         |
+| T012, T027                   | AC-ORDER-06         |
+| T009, T024                   | AC-ORDER-07         |
+| T010, T026                   | AC-ORDER-08         |
+| T015, T026                   | AC-ORDER-09         |
+| T017, T018, T020, T021, T032 | AC-UI-04            |
+| T019, T020, T025, T032       | AC-UI-05            |

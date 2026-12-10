@@ -1,3 +1,1 @@
-interface Env {
-    WRITES_ENABLED?: string;
-}
+/// <reference path="../worker-configuration.d.ts" />

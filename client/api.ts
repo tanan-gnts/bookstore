@@ -1,3 +1,4 @@
+
 import type {
     Book,
     BooksResponse,
@@ -22,6 +23,21 @@ export class ApiRequestError extends Error {
         this.code = code;
     }
 }
+
+export type BookRecommendation = {
+    id: number;
+    title: string;
+    author: string;
+    description: string;
+    price_cents: number;
+    stock: number;
+    reason: string;
+};
+
+export type RecommendationsResponse = {
+    recommendations: BookRecommendation[];
+    message?: string;
+};
 
 async function request<T>(url: string): Promise<T> {
     const response = await fetch(url);
@@ -54,11 +70,44 @@ export async function searchBooks(query: string): Promise<Book[]> {
     return data.books;
 }
 
+export async function semanticSearchBooks(query: string): Promise<Book[]> {
+    const data = await request<BooksResponse>(
+        `${API_BASE}/books/semantic-search?q=${encodeURIComponent(query)}`
+    );
+    return data.books;
+}
+
 export async function getBook(id: number): Promise<Book> {
     const data = await request<BookResponse>(
         `${API_BASE}/books/${id}`
     );
     return data.book;
+}
+
+export async function getRecommendations(
+    query: string
+): Promise<RecommendationsResponse> {
+    const response = await fetch(`${API_BASE}/recommendations`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ query }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = data as ApiError;
+
+        throw new ApiRequestError(
+            error.error?.message ?? "Could not retrieve recommendations.",
+            response.status,
+            error.error?.code ?? "UNKNOWN_ERROR"
+        );
+    }
+
+    return data as RecommendationsResponse;
 }
 
 export async function purchaseBook(
@@ -85,4 +134,34 @@ export async function purchaseBook(
     }
 
     return data as PurchaseResponse;
+}
+
+export async function getOrderStatus(
+    orderId: number,
+    requestKey: string
+): Promise<{ status: "pending" | "processed" }> {
+    const response = await fetch(
+        `${API_BASE}/orders/${orderId}/status`,
+        {
+            method: "GET",
+            headers: {
+                "X-Request-Key": requestKey,
+            },
+            cache: "no-store",
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        const error = data as ApiError;
+
+        throw new ApiRequestError(
+            error.error?.message ?? "Could not retrieve order status.",
+            response.status,
+            error.error?.code ?? "UNKNOWN_ERROR"
+        );
+    }
+
+    return data as { status: "pending" | "processed" };
 }

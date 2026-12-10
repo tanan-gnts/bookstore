@@ -1,4 +1,6 @@
 
+import { publishOrderEvent } from "../services/outbox";
+
 type PurchaseInput = {
     customerId: number;
     bookId: number;
@@ -16,6 +18,10 @@ type ReceiptRow = {
     author: string;
     quantity: number;
     unit_price_cents: number;
+};
+
+type EventRow = {
+    id: number;
 };
 
 function json(data: unknown, status = 200): Response {
@@ -69,11 +75,42 @@ function formatReceipt(row: ReceiptRow) {
     };
 }
 
+function schedulePublication(
+    env: Env,
+    ctx: ExecutionContext,
+    receipt: ReceiptRow
+): void {
+    ctx.waitUntil(
+        (async () => {
+            const event = await env.bookstore
+                .prepare(`
+                    SELECT id
+                    FROM order_events
+                    WHERE order_id = ?
+                      AND event_type = 'order.created'
+                      AND published_at IS NULL
+                `)
+                .bind(receipt.id)
+                .first<EventRow>();
+
+            if (event) {
+                await publishOrderEvent(env, event.id);
+            }
+        })().catch((error) => {
+            console.error(
+                "Order event publication failed for order:",
+                receipt.id,
+                error
+            );
+        })
+    );
+}
+
 export async function handlePurchaseRequest(
     request: Request,
-    env: Env
+    env: Env,
+    ctx: ExecutionContext
 ): Promise<Response> {
-    // Local write guard
     if (env.WRITES_ENABLED !== "true") {
         return errorResponse(
             "WRITES_DISABLED",
@@ -117,7 +154,6 @@ export async function handlePurchaseRequest(
     const key = requestKey.trim();
 
     try {
-        // Check for an existing idempotent request.
         const existing = await getReceipt(env, key);
 
         if (existing) {
@@ -134,13 +170,14 @@ export async function handlePurchaseRequest(
                 );
             }
 
+            schedulePublication(env, ctx, existing);
+
             return json({
                 message: "Purchase already completed.",
                 receipt: formatReceipt(existing)
             });
         }
 
-        // Validate customer and book before attempting a purchase.
         const [customer, book] = await Promise.all([
             env.bookstore
                 .prepare("SELECT id FROM customers WHERE id = ?")
@@ -177,9 +214,7 @@ export async function handlePurchaseRequest(
             );
         }
 
-        // Execute all purchase mutations atomically.
         await env.bookstore.batch([
-            // 1. Deduct stock only when sufficient stock exists.
             env.bookstore
                 .prepare(`
                     UPDATE books
@@ -192,7 +227,6 @@ export async function handlePurchaseRequest(
                 `)
                 .bind(quantity, bookId, quantity, customerId),
 
-            // 2. Create the order only if stock deduction succeeded.
             env.bookstore
                 .prepare(`
                     INSERT INTO orders (customer_id, request_key)
@@ -201,7 +235,6 @@ export async function handlePurchaseRequest(
                 `)
                 .bind(customerId, key),
 
-            // 3. Create the order item using the database price.
             env.bookstore
                 .prepare(`
                     INSERT INTO order_items (
@@ -221,7 +254,6 @@ export async function handlePurchaseRequest(
                 `)
                 .bind(quantity, bookId, key),
 
-            // 4. Create the transactional outbox event.
             env.bookstore
                 .prepare(`
                     INSERT INTO order_events (order_id, event_type)
@@ -232,7 +264,6 @@ export async function handlePurchaseRequest(
                 .bind(key)
         ]);
 
-        // Retrieve the committed receipt.
         const receipt = await getReceipt(env, key);
 
         if (!receipt) {
@@ -243,6 +274,8 @@ export async function handlePurchaseRequest(
             );
         }
 
+        schedulePublication(env, ctx, receipt);
+
         return json(
             {
                 message: "Purchase completed successfully.",
@@ -252,9 +285,8 @@ export async function handlePurchaseRequest(
         );
 
     } catch (error) {
-        console.error("Purchase API error: - purchase.ts:255", error);
+        console.error("Purchase API error: - purchase.ts:288", error);
 
-        // A concurrent request may have completed with the same key.
         const existing = await getReceipt(env, key).catch(() => null);
 
         if (existing) {
@@ -270,6 +302,8 @@ export async function handlePurchaseRequest(
                     409
                 );
             }
+
+            schedulePublication(env, ctx, existing);
 
             return json({
                 message: "Purchase already completed.",

@@ -1,0 +1,11 @@
+CREATE TABLE processed_events (
+    event_id INTEGER PRIMARY KEY REFERENCES order_events(id),
+    processed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE sales_daily (
+    day TEXT NOT NULL,
+    book_id INTEGER NOT NULL REFERENCES books(id),
+    qty_sold INTEGER NOT NULL CHECK (qty_sold >= 0),
+    PRIMARY KEY (day, book_id)
+);

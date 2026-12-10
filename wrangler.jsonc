@@ -15,9 +15,50 @@
 			"migrations_dir": "migrations"
 		}
 	],
+	"queues": {
+		"producers": [
+			{
+				"binding": "ORDER_EVENTS",
+				"queue": "bookstore-order-events"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "bookstore-order-events",
+				"max_batch_size": 10,
+				"max_retries": 5
+			}
+		]
+	},
+	"triggers": {
+		"crons": [
+			"*/5 * * * *"
+		]
+	},
 	"assets": {
 		"directory": "./public/assets",
 		"binding": "ASSETS",
 		"not_found_handling": "single-page-application"
-	}
+	},
+	"vectorize": [
+		{
+			"binding": "VECTORIZE",
+			"index_name": "bookstore-semantic",
+			"remote": true
+		}
+	],
+	"ai": {
+		"binding": "AI",
+		"remote": true
+	},
+	"ratelimits": [
+		{
+			"name": "RECOMMENDATION_LIMITER",
+			"namespace_id": "2026120901",
+			"simple": {
+				"limit": 5,
+				"period": 60
+			}
+		}
+	]
 }
